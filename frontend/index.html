@@ -1,57 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deepfake AI Shield</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Deepfake AI Shield | Neural Defense Console</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-
-    <header>
-        <h2>🛡️ DEEPFAKE AI SHIELD</h2>
-    </header>
-
-    <main>
-        <section class="hero">
-            <p class="tagline">AI-POWERED MEDIA VERIFICATION</p>
-            <h1>Detect the Fake.<br>
-                <span>Protect the Truth.</span>
-            </h1>
-            <p>Analyze suspicious images and videos.</p>
-        </section>
-
-        <section class="upload-box">
-            <div class="upload-icon">⬆</div>
-            <h2>Upload Suspicious Media</h2>
-            <p>JPG, JPEG, PNG, MP4 | Max 50 MB</p>
-
-            <input type="file" id="fileInput"
-                accept=".jpg,.jpeg,.png,.mp4">
-
-            <p id="fileName">No file selected</p>
-
-            <div id="preview"></div>
-
-            <button id="analyzeBtn" disabled>
-                Analyze Media
-            </button>
-        </section>
-
-        <section id="result" aria-live="polite" hidden></section>
-
-        <section class="features">
-            <div>🧠 AI Analysis</div>
-            <div>🛡️ Media Safety</div>
-            <div>🔒 Privacy Focused</div>
-        </section>
-    </main>
-
-    <footer>
-        Deepfake AI Shield | Hackathon Project
-    </footer>
-
-    <script src="script.js"></script>
+  <div class="environment" aria-hidden="true"><div class="grid-plane"></div><div class="ambient-orb"></div><div class="particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Deepfake AI Shield home">
+      <svg class="brand-mark" viewBox="0 0 48 52" fill="none" aria-hidden="true"><path d="M24 3 44 10v16c0 11-8 18-20 23C12 44 4 37 4 26V10L24 3Z" stroke="currentColor" stroke-width="2"/><path d="m14 26 7 7 14-16M24 9 10 14v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="17" r="2" fill="currentColor"/></svg>
+      <span><strong>DEEPFAKE<span class="accent"> AI SHIELD</span></strong><small>NEURAL DEFENSE CONSOLE / V.02</small></span>
+    </a>
+    <div class="status" id="systemStatus" data-state="idle"><span class="status-dot"></span><span id="statusText">INTERFACE READY</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> DIGITAL MEDIA FORENSICS / 01</p>
+        <h1>Detect the fake.<br><span class="hero-accent">Protect the truth.</span></h1>
+        <p class="hero-description">Inspect suspicious images and videos through an AI-powered verification interface. Understand the signal, not just the score.</p>
+        <div class="hero-tags"><span>IMAGE + VIDEO</span><span>MODEL ESTIMATES</span><span>50 MB LIMIT</span></div>
+      </div>
+      <div class="radar-wrap" aria-hidden="true">
+        <span class="radar-label radar-top">NEURAL SCAN / VISUAL</span><span class="radar-label radar-bottom">SIGNAL MONITOR</span>
+        <div class="radar"><div class="radar-inner"></div><div class="radar-cross"></div><div class="radar-sweep"></div><i class="blip b1"></i><i class="blip b2"></i><i class="blip b3"></i><svg class="radar-shield" viewBox="0 0 48 52" fill="none"><path d="M24 3 44 10v16c0 11-8 18-20 23C12 44 4 37 4 26V10L24 3Z" stroke="currentColor" stroke-width="1.7"/><path d="m14 26 7 7 14-16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+    </section>
+    <div class="dashboard">
+      <section class="panel upload-box" id="uploadPanel" aria-labelledby="uploadHeading">
+        <div class="panel-top"><span class="section-code">01 / INPUT MODULE</span><span class="panel-index">MEDIA</span></div>
+        <h2 id="uploadHeading">Upload suspicious media</h2><p class="panel-sub">Select an image or video to begin verification.</p>
+        <div class="drop-zone" id="dropZone">
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <svg class="upload-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 31V8m-9 9 9-9 9 9M8 29v8a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Drop your media here</strong><span class="format-hint">JPG, JPEG, PNG, MP4 / Max 50 MB</span>
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.mp4" aria-label="Choose image or video">
+          <label class="choose-button" for="fileInput">Browse files <span aria-hidden="true">+</span></label>
+        </div>
+        <p id="fileName" class="file-name" aria-live="polite">No file selected</p>
+        <div class="preview-shell" id="previewShell" hidden><div id="preview"></div><div class="scan-beam" aria-hidden="true"></div><span class="preview-label">MEDIA PREVIEW</span></div>
+        <div class="actions"><button class="analyze-button" id="analyzeBtn" disabled><span class="button-icon" aria-hidden="true">&#9656;</span><span id="analyzeText">Analyze Media</span></button><button class="reset-button" id="resetBtn" disabled>Reset</button></div>
+      </section>
+      <section class="panel report-panel" aria-labelledby="reportHeading">
+        <div class="panel-top"><span class="section-code">02 / OUTPUT MODULE</span><span class="panel-index">REPORT</span></div>
+        <h2 id="reportHeading">Verification report</h2><p class="panel-sub">Prediction and confidence from the backend API.</p>
+        <div class="report-empty" id="reportEmpty"><div class="empty-target" aria-hidden="true"><span></span><svg viewBox="0 0 48 48" fill="none"><path d="M10 9h20l8 8v22H10zM30 9v9h8M17 25h14m-14 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><strong>Awaiting media</strong><p>Upload a supported file and initiate analysis to generate a report.</p><span class="idle-label">NO ANALYSIS REQUESTED</span></div>
+        <div id="result" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="report-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5m0-8v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Model predictions are estimates, not proof of authenticity.</span></div>
+      </section>
+    </div>
+    <section class="features" aria-label="System capabilities"><div><span class="feature-number">01</span><div><strong>Media inspection</strong><p>Image and MP4 workflows</p></div></div><div><span class="feature-number">02</span><div><strong>Transparent output</strong><p>Real, fake or uncertain</p></div></div><div><span class="feature-number">03</span><div><strong>Responsible use</strong><p>Review results in context</p></div></div></section>
+  </main>
+  <footer><span>DEEPFAKE AI SHIELD / HACKATHON PROJECT</span><span>VERIFY BEFORE YOU TRUST<span class="footer-dot"></span></span></footer>
 </body>
 </html>
