@@ -5,6 +5,7 @@ from backend.media_validator import validate_media
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from ai_model.detector import detect_deepfake
+from fastapi.staticfiles import StaticFiles
 app = FastAPI(
     title="Deepfake AI Shield",
     description="AI-powered deepfake detection API",
@@ -153,3 +154,10 @@ def predict(file: UploadFile = File(...)):
 
     finally:
         file.file.close()
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+app.mount(
+    "/app",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend"
+)

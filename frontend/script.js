@@ -14,7 +14,10 @@ const systemStatus = document.getElementById("systemStatus");
 const statusText = document.getElementById("statusText");
 
 // Keep the team's agreed API contract unchanged.
-const API_URL = "http://127.0.0.1:8000/predict";
+const API_URL = window.location.port === "5500"
+    ? "http://127.0.0.1:8000/predict"
+    : "/predict";
+
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "video/mp4"]);
 let selectedFile = null;
