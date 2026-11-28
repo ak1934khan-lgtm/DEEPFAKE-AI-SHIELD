@@ -1,11 +1,16 @@
 from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from backend.media_validator import validate_media
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
 app = FastAPI(
     title="Deepfake AI Shield",
     description="AI-powered deepfake detection API",
     version="1.0.0"
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -16,12 +21,19 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
 MAX_FILE_SIZE = 50 * 1024 * 1024
 
 ALLOWED_TYPES = {
     "image/jpeg",
     "image/png",
     "video/mp4"
+}
+
+FILE_EXTENSIONS = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "video/mp4": ".mp4"
 }
 
 
@@ -41,7 +53,7 @@ def health_check():
 
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
+def predict(file: UploadFile = File(...)):
 
     try:
         if file.content_type not in ALLOWED_TYPES:
@@ -53,41 +65,70 @@ async def predict(file: UploadFile = File(...)):
                 }
             )
 
-        size = 0
+        with TemporaryDirectory() as temp_dir:
 
-        while chunk := await file.read(1024 * 1024):
-            size += len(chunk)
+            extension = FILE_EXTENSIONS[file.content_type]
+            file_path = Path(temp_dir) / ("upload" + extension)
 
-            if size > MAX_FILE_SIZE:
+            size = 0
+
+            with open(file_path, "wb") as temp_file:
+
+                while chunk := file.file.read(1024 * 1024):
+
+                    size += len(chunk)
+
+                    if size > MAX_FILE_SIZE:
+                        return JSONResponse(
+                            status_code=413,
+                            content={
+                                "status": "error",
+                                "message": "File exceeds 50 MB limit"
+                            }
+                        )
+
+                    temp_file.write(chunk)
+
+            if size == 0:
                 return JSONResponse(
-                    status_code=413,
+                    status_code=400,
                     content={
                         "status": "error",
-                        "message": "File exceeds 50 MB limit"
+                        "message": "Empty file"
                     }
                 )
 
-        if size == 0:
-            return JSONResponse(
-                status_code=400,
-                content={
-                    "status": "error",
-                    "message": "Empty file"
-                }
+            if not validate_media(file_path, file.content_type):
+                return JSONResponse(
+                    status_code=400,
+                    content={
+                        "status": "error",
+                        "message": "Invalid or corrupted media file"
+                    }
+                )
+
+            file_type = (
+                "image"
+                if file.content_type.startswith("image/")
+                else "video"
             )
 
-        file_type = (
-            "image" if file.content_type.startswith("image/")
-            else "video"
+            return {
+                "status": "success",
+                "prediction": "uncertain",
+                "confidence": 0.50,
+                "file_type": file_type,
+                "simulated": True
+            }
+
+    except Exception:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "status": "error",
+                "message": "Media processing failed"
+            }
         )
 
-        return {
-            "status": "success",
-            "prediction": "uncertain",
-            "confidence": 0.50,
-            "file_type": file_type,
-            "simulated": True
-        }
-
     finally:
-        await file.close()
+        file.file.close()
