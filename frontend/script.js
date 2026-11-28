@@ -5,12 +5,12 @@ const preview = document.getElementById("preview");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const result = document.getElementById("result");
 
-const API_URL = "http://127.0.0.1:8000/api/analyze";
+const API_URL = "http://127.0.0.1:8000/predict";
 
 let selectedFile = null;
 let previewURL = null;
 
-fileInput.accept = ".jpg,.jpeg,.png";
+fileInput.accept = ".jpg,.jpeg,.png,.mp4";
 
 fileInput.addEventListener("change", function () {
 
@@ -33,12 +33,17 @@ fileInput.addEventListener("change", function () {
 
     const allowedTypes = [
         "image/jpeg",
-        "image/png"
+        "image/png",
+        "video/mp4"
     ];
 
     if (!allowedTypes.includes(file.type)) {
-        fileName.textContent =
-            "Please upload a JPG or PNG image.";
+        fileName.textContent = "Unsupported file format";
+        return;
+    }
+
+    if (file.size === 0) {
+        fileName.textContent = "Empty file";
         return;
     }
 
@@ -52,11 +57,19 @@ fileInput.addEventListener("change", function () {
 
     previewURL = URL.createObjectURL(file);
 
-    const image = document.createElement("img");
-    image.src = previewURL;
-    image.alt = "Uploaded image preview";
+    const media = document.createElement(
+        file.type.startsWith("video/") ? "video" : "img"
+    );
 
-    preview.appendChild(image);
+    media.src = previewURL;
+
+    if (media.tagName === "VIDEO") {
+        media.controls = true;
+    } else {
+        media.alt = "Uploaded image preview";
+    }
+
+    preview.appendChild(media);
     analyzeBtn.disabled = false;
 });
 
@@ -67,10 +80,10 @@ analyzeBtn.addEventListener("click", async function () {
 
     analyzeBtn.disabled = true;
     fileInput.disabled = true;
-
     analyzeBtn.textContent = "Analyzing...";
+
     result.hidden = false;
-    result.textContent = "AI is analyzing your image...";
+    result.textContent = "Analyzing your media...";
 
     const formData = new FormData();
     formData.append("file", selectedFile);
@@ -82,106 +95,75 @@ analyzeBtn.addEventListener("click", async function () {
             body: formData
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
-        if (!response.ok) {
+        if (!response.ok || data.status !== "success") {
             throw new Error(
-                typeof data.detail === "string"
-                ? data.detail
-                : "Analysis failed"
+                data.message ||
+                (typeof data.detail === "string"
+                    ? data.detail
+                    : `Analysis failed (HTTP ${response.status})`)
             );
         }
 
-        if (!data.model_loaded || !data.model) {
-            throw new Error("AI model is unavailable");
+        if (
+            !["real", "fake", "uncertain"].includes(data.prediction) ||
+            typeof data.confidence !== "number" ||
+            !Number.isFinite(data.confidence) ||
+            data.confidence < 0 ||
+            data.confidence > 1 ||
+            !["image", "video"].includes(data.file_type) ||
+            typeof data.simulated !== "boolean"
+        ) {
+            throw new Error("Invalid API response");
         }
+
+        const prediction = data.prediction.toUpperCase();
+        const confidence = (data.confidence * 100).toFixed(1);
+
+        const color =
+            prediction === "FAKE" ? "#f87171" :
+            prediction === "REAL" ? "#4ade80" :
+            "#fbbf24";
 
         result.replaceChildren();
 
-        function addText(tag, value, color) {
-
+        function addText(tag, value, textColor) {
             const element = document.createElement(tag);
             element.textContent = value;
 
-            if (color) {
-                element.style.color = color;
+            if (textColor) {
+                element.style.color = textColor;
             }
 
             result.appendChild(element);
         }
 
-        const label = data.model.raw_label;
-
-        const color =
-            label.toLowerCase() === "human"
-            ? "#4ade80"
-            : label.toLowerCase() === "ai-generated"
-            ? "#f87171"
-            : "#fbbf24";
-
-        addText("h3", "ANALYSIS COMPLETE", "#22d3ee");
-
-        addText("h2", data.model.display_label, color);
-
         addText(
-            "h1",
-            Number(data.model.score).toFixed(1) + "%",
-            color
+            "h3",
+            data.simulated
+                ? "SIMULATED RESULT"
+                : "ANALYSIS COMPLETE",
+            "#22d3ee"
         );
 
-        addText("p", "AI Model Score");
-
-        const divider = document.createElement("hr");
-        divider.style.margin = "20px 0";
-        result.appendChild(divider);
-
-        addText("h3", "Detailed Analysis");
-
-        addText("p", "Filename: " + data.filename);
+        addText("h2", prediction, color);
+        addText("h1", confidence + "%", color);
 
         addText(
             "p",
-            "Resolution: " + data.width + " × " + data.height
+            data.simulated
+                ? "Simulated confidence score"
+                : "Model confidence score"
         );
 
-        addText("p", "Format: " + data.format);
+        addText("p", "File type: " + data.file_type);
 
         addText(
             "p",
-            "File size: " +
-            (data.bytes / 1048576).toFixed(2) + " MiB"
-        );
-
-        addText(
-            "p",
-            "Metadata present: " +
-            (data.metadata_present ? "Yes" : "No")
-        );
-
-        addText("p", "ELA score: " + data.ela_mean);
-
-        addText("h3", "Model Predictions");
-
-        for (const item of data.model.alternatives || []) {
-
-            addText(
-                "p",
-                item.label + ": " + item.score + "%"
-            );
-        }
-
-        addText("p", "Model: " + data.model_id);
-
-        addText(
-            "p",
-            "Assessment: " + data.assessment_status,
-            "#fbbf24"
-        );
-
-        addText(
-            "p",
-            data.notice ||
-            "AI predictions are not proof of authenticity.",
+            data.simulated
+                ? "Demo prediction. Actual AI model is not connected yet."
+                : "AI predictions are not proof of authenticity.",
             "#fbbf24"
         );
 
@@ -197,4 +179,3 @@ analyzeBtn.addEventListener("click", async function () {
 
     }
 });
-
