@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.media_validator import validate_media
 from tempfile import TemporaryDirectory
 from pathlib import Path
-
+from ai_model.detector import detect_deepfake
 app = FastAPI(
     title="Deepfake AI Shield",
     description="AI-powered deepfake detection API",
@@ -113,13 +113,34 @@ def predict(file: UploadFile = File(...)):
                 else "video"
             )
 
+            try:
+                result = detect_deepfake(str(file_path))
+                prediction = result["prediction"]
+                confidence = float(result["confidence"])
+
+                if prediction not in ("real", "fake", "uncertain"):
+                    raise ValueError("Invalid prediction")
+
+                if not 0 <= confidence <= 1:
+                    raise ValueError("Invalid confidence")
+
+            except Exception:
+                return JSONResponse(
+                    status_code=503,
+                    content={
+                        "status": "error",
+                        "message": "AI model inference failed"
+                    }
+                )
+
             return {
                 "status": "success",
-                "prediction": "uncertain",
-                "confidence": 0.50,
+                "prediction": prediction,
+                "confidence": confidence,
                 "file_type": file_type,
-                "simulated": True
+                "simulated": False
             }
+
 
     except Exception:
         return JSONResponse(
