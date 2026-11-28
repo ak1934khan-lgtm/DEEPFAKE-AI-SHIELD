@@ -5,7 +5,9 @@ const preview = document.getElementById("preview");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const result = document.getElementById("result");
 
-const API_URL = "http://127.0.0.1:8000/predict";
+const API_URL = window.location.port === "5500"
+    ? "http://127.0.0.1:8000/predict"
+    : "/predict";
 
 let selectedFile = null;
 let previewURL = null;
