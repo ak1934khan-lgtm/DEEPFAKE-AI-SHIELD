@@ -1,0 +1,130 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080f1d;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 22px;
+    border-bottom: 1px solid #26364a;
+    color: #22d3ee;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 45px 10px;
+}
+
+.tagline {
+    color: #22d3ee;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    margin: 18px 0;
+}
+
+h1 span {
+    color: #22d3ee;
+}
+
+p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.upload-box {
+    background: #111c2e;
+    border: 2px dashed #22d3ee;
+    border-radius: 18px;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.upload-icon {
+    font-size: 45px;
+    color: #22d3ee;
+}
+
+input {
+    max-width: 100%;
+    margin: 20px 0;
+    color: white;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: #0891b2;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background: #0e7490;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.features div {
+    flex: 1;
+    min-width: 120px;
+    background: #111c2e;
+    padding: 25px 10px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+#preview img,
+#preview video {
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+#result {
+    background: #111c2e;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
